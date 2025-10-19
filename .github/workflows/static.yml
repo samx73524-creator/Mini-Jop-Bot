@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Mini App</title>
+    
+    <style>
+        body {
+            margin: 0;
+            font-family: sans-serif;
+            background-color: #f0f0f0;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            transition: background-color 1s linear;
+        }
+
+        #app {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: rgba(0, 0, 0, 0.5);
+            width: 90%;
+            max-width: 400px;
+        }
+
+        /* New Profile Display Styles */
+        .profile-display {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #555;
+            padding-bottom: 15px;
+        }
+
+        .profile-display img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            margin-bottom: 10px;
+        }
+
+        .profile-display h3 {
+            margin: 5px 0;
+            font-size: 18px;
+        }
+
+        .profile-display p {
+            margin: 0;
+            color: #ccc;
+            font-size: 14px;
+        }
+        /* End of New Styles */
+
+        .profile h2 {
+            margin-top: 0;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+
+        .actions button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #watch-ad { background-color: #4CAF50; color: white; }
+        #auto-show-ads { background-color: #2196F3; color: white; }
+        #stop-auto-ads { background-color: #f44336; color: white; }
+        #withdraw-btn { background-color: #ff9800; color: white; }
+        #history-btn { background-color: #607D8B; color: white; }
+
+        /* Modal Styles */
+        .modal {
+            display: none; 
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6);
+        }
+
+        .modal-content {
+            background-color: #333;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 85%;
+            max-width: 500px;
+            border-radius: 10px;
+            color: white;
+            position: relative;
+        }
+
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            position: absolute;
+            top: 10px;
+            right: 20px;
+        }
+
+        .close-btn:hover,
+        .close-btn:focus {
+            color: #fff;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .form-group input {
+            width: calc(100% - 20px);
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #555;
+            background-color: #444;
+            color: white;
+        }
+
+        .payment-methods {
+            display: flex;
+            gap: 10px;
+        }
+
+        .payment-option {
+            padding: 10px 15px;
+            border: 2px solid #555;
+            background-color: transparent;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            flex-grow: 1;
+        }
+
+        .payment-option.selected {
+            border-color: #4CAF50;
+            background-color: #4CAF50;
+        }
+
+        #submit-withdrawal {
+            width: 100%;
+            padding: 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        /* History Modal Styles */
+        #history-list {
+            max-height: 300px;
+            overflow-y: auto;
+            text-align: left;
+            margin-top: 15px;
+        }
+
+        .history-item {
+            background-color: #444;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 5px solid #555;
+        }
+
+        .history-item p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        
+        .history-item p strong {
+            color: #ddd;
+        }
+
+        .history-item.status-pending { border-left-color: #ffeb3b; }
+        .history-item.status-approved { border-left-color: #8bc34a; }
+        .history-item.status-rejected { border-left-color: #f44336; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- New Profile Display Section -->
+        <div class="profile-display">
+            <img id="user-photo" src="" alt="User Photo">
+            <h3 id="user-full-name"></h3>
+            <p id="user-username"></p>
+        </div>
+        
+        <div class="profile">
+            <h2 id="user-info">Welcome!</h2>
+        </div>
+        <div class="stats">
+            <p>Ads Watched: <span id="ads-watched">0</span></p>
+            <p>Coins Earned: <span id="coins-earned">0</span></p>
+        </div>
+        <div class="actions">
+            <button id="watch-ad">Watch Ad</button>
+            <button id="auto-show-ads">Auto Show Ads</button>
+            <button id="stop-auto-ads">Stop Auto Ads</button>
+            <button id="withdraw-btn">Withdraw</button>
+            <button id="history-btn">Withdraw History</button>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div id="withdraw-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn withdraw-close">&times;</span>
+            <h2>Withdraw Coins</h2>
+            <p>Conversion Rate: 1000 Coins = 10 Taka</p>
+            <p>Your Balance: <span id="modal-coins-earned">0</span> Coins</p>
+            <p>Withdrawable Amount: <span id="withdrawable-taka">0</span> Taka</p>
+            
+            <div class="form-group">
+                <label>Payment Method:</label>
+                <div class="payment-methods">
+                    <button class="payment-option" data-method="Bkash">Bkash</button>
+                    <button class="payment-option" data-method="Nagad">Nagad</button>
+                </div>
+                <input type="hidden" id="selected-payment-method">
+            </div>
+
+            <div class="form-group">
+                <label for="account-number">Account Number:</label>
+                <input type="text" id="account-number" placeholder="e.g., 01700000000">
+            </div>
+
+            <div class="form-group">
+                <label for="withdraw-coins">Coins to Withdraw:</label>
+                <input type="number" id="withdraw-coins" placeholder="Enter coin amount">
+            </div>
+            
+            <button id="submit-withdrawal">Submit Request</button>
+        </div>
+    </div>
+
+    <!-- Withdraw History Modal -->
+    <div id="history-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn history-close">&times;</span>
+            <h2>Withdrawal History</h2>
+            <div id="history-list">
+                <!-- History items will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- SDKs -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src='//libtl.com/sdk.js' data-zone='10034673' data-sdk='show_10034673'></script>
+
+    <!-- Custom Script -->
+    <script>
+        // --- Firebase Configuration ---
+        const firebaseConfig = {
+          apiKey: "AIzaSyDlbrIqfuQAj3EHrGjCMLL0ii-Hgxls1-k",
+          authDomain: "mini-a1d16.firebaseapp.com",
+          databaseURL: "https://mini-a1d16-default-rtdb.firebaseio.com",
+          projectId: "mini-a1d16",
+          storageBucket: "mini-a1d16.firebasestorage.app",
+          messagingSenderId: "544841315137",
+          appId: "1:544841315137:web:ff4befe71237b68de7a7c0"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // --- Telegram Mini App Initialization ---
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+
+        // User data
+        let userId = null;
+        let adsWatched = 0;
+        let coinsEarned = 0;
+        const COIN_TO_TAKA_RATE = 10 / 1000;
+        let autoAdsInterval = null;
+
+        // --- DOM Elements ---
+        const userInfo = document.getElementById('user-info');
+        const adsWatchedEl = document.getElementById('ads-watched');
+        const coinsEarnedEl = document.getElementById('coins-earned');
+        const watchAdBtn = document.getElementById('watch-ad');
+        
+        // New Profile Elements
+        const userPhotoEl = document.getElementById('user-photo');
+        const userFullNameEl = document.getElementById('user-full-name');
+        const userUsernameEl = document.getElementById('user-username');
+
+        // Modals
+        const withdrawModal = document.getElementById('withdraw-modal');
+        const historyModal = document.getElementById('history-modal');
+        const closeWithdrawModalBtn = document.querySelector('.withdraw-close');
+        const closeHistoryModalBtn = document.querySelector('.history-close');
+
+        // --- Functions ---
+        
+        // 1. Initialize User
+        if (tg.initDataUnsafe.user) {
+          const user = tg.initDataUnsafe.user;
+          userId = user.id;
+          
+          // --- NEW: Populate Profile Display ---
+          // Set profile photo, or hide if not available
+          if (user.photo_url) {
+            userPhotoEl.src = user.photo_url;
+          } else {
+            userPhotoEl.style.display = 'none'; // Hide image tag if no photo
+          }
+          
+          // Combine first and last name
+          let fullName = user.first_name || '';
+          if (user.last_name) {
+            fullName += ` ${user.last_name}`;
+          }
+          userFullNameEl.innerText = fullName.trim();
+          
+          // Set username, or a default message if not available
+          userUsernameEl.innerText = user.username ? `@${user.username}` : 'Username not set';
+
+          // Set welcome message
+          userInfo.innerText = `Welcome, ${user.first_name}!`;
+          
+          // Firebase data handling
+          const userRef = database.ref('users/' + userId);
+          userRef.on('value', (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+              adsWatched = data.adsWatched || 0;
+              coinsEarned = data.coinsEarned || 0;
+              updateUI();
+            } else {
+              userRef.set({
+                username: user.username || 'N/A',
+                firstName: user.first_name,
+                lastName: user.last_name || '',
+                adsWatched: 0,
+                coinsEarned: 0
+              });
+            }
+          });
+        }
+
+        // 2. Update UI
+        function updateUI() {
+          adsWatchedEl.innerText = adsWatched;
+          coinsEarnedEl.innerText = coinsEarned;
+          watchAdBtn.disabled = adsWatched >= 50;
+          watchAdBtn.innerText = adsWatched >= 50 ? "Daily limit reached" : "Watch Ad";
+        }
+
+        // 3. Update Firebase Data
+        function updateFirebaseData() {
+          database.ref('users/' + userId).update({
+            adsWatched: adsWatched,
+            coinsEarned: coinsEarned
+          });
+        }
+
+        // 4. Handle Ad Watch (Reward)
+        function onAdWatched() {
+          if (adsWatched < 50) {
+            adsWatched++;
+            coinsEarned += 10;
+            updateUI();
+            updateFirebaseData();
+          } else {
+            alert('You have reached your daily ad limit.');
+          }
+        }
+
+        // 5. Watch Ad Button Click
+        watchAdBtn.addEventListener('click', () => {
+          if (typeof show_10034673 === 'function') {
+            show_10034673().then(() => {
+              onAdWatched();
+              alert('You earned 10 coins!');
+            }).catch(e => {
+              console.error('Ad error:', e);
+              alert('Ad could not be shown. Please try again.');
+            });
+          }
+        });
+
+        // 6. Auto Show/Stop Ads
+        document.getElementById('auto-show-ads').addEventListener('click', () => {
+          if (!autoAdsInterval) {
+            alert('Auto Ads Started!');
+            autoAdsInterval = setInterval(() => {
+              if (adsWatched < 50 && typeof show_10034673 === 'function') {
+                show_10034673().then(onAdWatched);
+              } else if (adsWatched >= 50) {
+                clearInterval(autoAdsInterval);
+                autoAdsInterval = null;
+                alert('Daily limit reached. Auto Ads stopped.');
+              }
+            }, 15000);
+          }
+        });
+
+        document.getElementById('stop-auto-ads').addEventListener('click', () => {
+          if (autoAdsInterval) {
+            clearInterval(autoAdsInterval);
+            autoAdsInterval = null;
+            alert('Auto Ads Stopped!');
+          }
+        });
+
+        // 7. Withdraw Modal Logic
+        const withdrawBtn = document.getElementById('withdraw-btn');
+        withdrawBtn.addEventListener('click', () => {
+          document.getElementById('modal-coins-earned').innerText = coinsEarned;
+          document.getElementById('withdrawable-taka').innerText = (coinsEarned * COIN_TO_TAKA_RATE).toFixed(2);
+          withdrawModal.style.display = 'block';
+        });
+
+        closeWithdrawModalBtn.addEventListener('click', () => {
+          withdrawModal.style.display = 'none';
+        });
+
+        // Payment method selection
+        const paymentOptions = document.querySelectorAll('.payment-option');
+        const selectedPaymentMethodInput = document.getElementById('selected-payment-method');
+        paymentOptions.forEach(button => {
+          button.addEventListener('click', () => {
+            paymentOptions.forEach(btn => btn.classList.remove('selected'));
+            button.classList.add('selected');
+            selectedPaymentMethodInput.value = button.getAttribute('data-method');
+          });
+        });
+
+        // Submit withdrawal request
+        document.getElementById('submit-withdrawal').addEventListener('click', () => {
+          const method = selectedPaymentMethodInput.value;
+          const accountNumber = document.getElementById('account-number').value.trim();
+          const coinsToWithdraw = parseInt(document.getElementById('withdraw-coins').value);
+          
+          if (!method || !accountNumber || isNaN(coinsToWithdraw) || coinsToWithdraw <= 0 || coinsToWithdraw < 1000 || coinsToWithdraw > coinsEarned) {
+              if(!method) alert('Please select a payment method.');
+              else if(!accountNumber || accountNumber.length < 11) alert('Please enter a valid account number.');
+              else if(isNaN(coinsToWithdraw) || coinsToWithdraw <= 0) alert('Please enter a valid amount of coins.');
+              else if(coinsToWithdraw < 1000) alert('Minimum withdrawal is 1000 coins.');
+              else if(coinsToWithdraw > coinsEarned) alert('Insufficient coin balance.');
+              return;
+          }
+          
+          coinsEarned -= coinsToWithdraw;
+          updateUI();
+          updateFirebaseData();
+          
+          const withdrawalRequest = {
+            userId: userId,
+            username: tg.initDataUnsafe.user.username,
+            method: method,
+            accountNumber: accountNumber,
+            coins: coinsToWithdraw,
+            taka: (coinsToWithdraw * COIN_TO_TAKA_RATE).toFixed(2),
+            status: 'pending',
+            timestamp: new Date().toISOString()
+          };
+          
+          database.ref('withdrawals').push(withdrawalRequest)
+            .then(() => {
+              alert('Withdrawal request submitted successfully!');
+              withdrawModal.style.display = 'none'; 
+              loadWithdrawalHistory(); 
+              historyModal.style.display = 'block'; 
+            })
+            .catch((error) => {
+              alert('Something went wrong. Please try again.');
+              console.error(error);
+              coinsEarned += coinsToWithdraw;
+              updateUI();
+              updateFirebaseData();
+            });
+        });
+        
+        // 8. History Modal Logic
+        const historyBtn = document.getElementById('history-btn');
+        const historyListContainer = document.getElementById('history-list');
+
+        historyBtn.addEventListener('click', () => {
+            loadWithdrawalHistory();
+            historyModal.style.display = 'block';
+        });
+
+        closeHistoryModalBtn.addEventListener('click', () => {
+            historyModal.style.display = 'none';
+        });
+
+        function loadWithdrawalHistory() {
+            const historyRef = database.ref('withdrawals').orderByChild('userId').equalTo(userId);
+            
+            historyRef.once('value', (snapshot) => {
+                historyListContainer.innerHTML = '';
+
+                if (!snapshot.exists()) {
+                    historyListContainer.innerHTML = '<p>No withdrawal history found.</p>';
+                    return;
+                }
+
+                const historyData = snapshot.val();
+                const requests = Object.values(historyData).reverse();
+
+                requests.forEach(req => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.classList.add('history-item', `status-${req.status}`);
+                    
+                    const date = new Date(req.timestamp).toLocaleString('en-GB');
+                    const status = req.status.charAt(0).toUpperCase() + req.status.slice(1);
+
+                    itemDiv.innerHTML = `
+                        <p><strong>Status:</strong> ${status}</p>
+                        <p><strong>Amount:</strong> ${req.taka} Taka (${req.coins} coins)</p>
+                        <p><strong>Method:</strong> ${req.method} - ${req.accountNumber}</p>
+                        <p><strong>Date:</strong> ${date}</p>
+                    `;
+                    historyListContainer.appendChild(itemDiv);
+                });
+            });
+        }
+
+        // 9. General Modal Closing & Background Color
+        window.addEventListener('click', (event) => {
+          if (event.target == withdrawModal || event.target == historyModal) {
+            withdrawModal.style.display = 'none';
+            historyModal.style.display = 'none';
+          }
+        });
+
+        setInterval(() => {
+          document.body.style.backgroundColor = `hsl(${Math.random() * 360}, 50%, 50%)`;
+        }, 1000);
+    </script>
+</body>
+</html>
